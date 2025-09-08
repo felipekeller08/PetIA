@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VetTriagem • Protótipo</title>
+  <meta name="description" content="Protótipo de triagem veterinária online (não substitui consulta).">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css">
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#070d0a',
+            card: '#0a1711',
+            edge: '#10351f',
+            brand: {
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              800: '#065f46'
+            }
+          },
+          boxShadow: {
+            glass: '0 10px 35px rgba(0,0,0,.45)',
+          },
+          keyframes: {
+            'fade-up': { '0%': {opacity:0, transform:'translateY(8px)'}, '100%': {opacity:1, transform:'translateY(0)'} },
+            'pulse-soft': { '0%,100%': {opacity:.6}, '50%': {opacity:1} },
+            'floaty': { '0%': { transform: 'translateY(0px)'}, '50%': { transform: 'translateY(-8px)'}, '100%': { transform: 'translateY(0px)'} },
+            'bg-pan': { '0%': {backgroundPosition: '0% 50%'}, '100%': {backgroundPosition: '100% 50%'}}
+          },
+          animation: {
+            'fade-up': 'fade-up .25s ease-out both',
+            'pulse-soft': 'pulse-soft 2s ease-in-out infinite',
+            'floaty': 'floaty 6s ease-in-out infinite',
+            'bg-pan': 'bg-pan 10s linear infinite alternate'
+          },
+          backdropBlur: {
+            xs: '2px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+/* =========================
+   VetTriagem • style.css (Tailwind CDN compat)
+   Suave, minimalista, verde + preto
+========================= */
+
+/* Theme tokens */
+:root{
+  --bg:#090f0c;
+  --layer:#0b1511;
+  --card:#0d1813;
+  --edge:#123524;
+
+  --text:#eafcf3;
+  --muted:#c8ead7;
+
+  --g300:#86efac;
+  --g400:#4ade80;
+  --g500:#22c55e;
+  --g600:#16a34a;
+
+  --red:#f87171;
+  --amber:#fbbf24;
+  --emerald:#34d399;
+
+  --radius:16px;
+  --shadow:0 12px 35px rgba(0,0,0,.45);
+  --ring:0 0 0 3px rgba(34,197,94,.28);
+}
+
+/* Base */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans";
+  color:var(--text);
+  background:
+    radial-gradient(1200px 700px at 70% -10%, rgba(34,197,94,.10), transparent),
+    radial-gradient(900px 500px at -10% 110%, rgba(6,95,70,.08), transparent),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+a{color:var(--g300); text-decoration:none}
+a:hover{opacity:.9}
+
+/* Topbar glass */
+header.sticky{
+  backdrop-filter: blur(6px);
+  background: rgba(6,17,11,.78);
+  border-bottom:1px solid var(--edge);
+}
+
+/* Pills do stepper */
+.step-pill{
+  display:inline-block;
+  padding:.4rem .75rem;
+  border-radius:999px;
+  font-size:.92rem;
+  background:#0b1913;
+  color:rgba(234,252,243,.75);
+  border:1px solid var(--edge);
+  transition:.15s;
+}
+.step-pill.active{
+  background:linear-gradient(90deg, var(--g600), var(--g500));
+  color:#072515;
+  border-color:transparent;
+  font-weight:700;
+}
+
+/* Labels e inputs (para .lbl e .inp) */
+.lbl{
+  display:block;
+  margin-bottom:.35rem;
+  font-weight:600;
+  color:var(--text);
+  font-size:.95rem;
+}
+
+.inp{
+  width:100%;
+  display:block;
+  padding:.7rem .85rem;
+  border-radius:12px;
+  border:1px solid var(--edge);
+  background: #0c1712;
+  color:var(--text);
+  outline: none;
+  transition:.15s;
+}
+.inp::placeholder{color:rgba(231,255,242,.45)}
+.inp:focus{
+  border-color:var(--g600);
+  box-shadow:var(--ring);
+  background:#0f1b15;
+}
+
+/* Cards de sintoma */
+.card-symptom{
+  display:flex; gap:.75rem; align-items:flex-start;
+  padding:.8rem .9rem;
+  border-radius:14px;
+  border:1px solid var(--edge);
+  background:#0c1712;
+  transition:.15s;
+}
+.card-symptom:hover{border-color:#1b5838; transform:translateY(-1px)}
+.card-symptom input[type="checkbox"]{margin-top:.2rem; transform:scale(1.08); accent-color: var(--g600)}
+
+/* Botões */
+.btn-primary{
+  display:inline-block;
+  padding:.72rem 1rem;
+  border-radius:12px;
+  border:0;
+  font-weight:700;
+  color:#062413;
+  background:linear-gradient(90deg, var(--g600), var(--g500));
+  box-shadow:var(--shadow);
+  transition:filter .12s, transform .12s;
+}
+.btn-primary:hover{filter:brightness(1.06); transform:translateY(-1px)}
+
+.btn-ghost{
+  display:inline-block;
+  padding:.72rem 1rem;
+  border-radius:12px;
+  border:1px solid var(--edge);
+  background:#0b1612;
+  color:var(--text);
+  transition:background .12s, transform .12s;
+}
+.btn-ghost:hover{background:#0e1915; transform:translateY(-1px)}
+
+.btn-chip{
+  display:inline-block;
+  padding:.38rem .7rem; border-radius:999px; font-size:.9rem;
+  background:#0b1913; color:rgba(234,252,243,.8);
+  border:1px solid var(--edge); transition:.15s;
+}
+.btn-chip:hover{background:#0e1c16}
+.btn-chip.active{
+  background:linear-gradient(90deg, var(--g600), var(--g500));
+  color:#072515; border-color:transparent; font-weight:700;
+}
+
+.btn-icon{
+  width:38px; height:38px; display:grid; place-items:center;
+  border-radius:12px; border:1px solid var(--edge);
+  background:#0b1713; color:var(--text);
+}
+.btn-icon:hover{background:#0e1a15}
+
+/* Badges de resultado */
+.badge{display:inline-flex; align-items:center; gap:.45rem; padding:.38rem .7rem; border-radius:999px; font-weight:700}
+.badge-emerg{background:linear-gradient(90deg,#ef4444,#f87171); color:#2e0707}
+.badge-urg{background:linear-gradient(90deg,#f59e0b,#fbbf24); color:#341f02}
+.badge-agendar{background:linear-gradient(90deg,#10b981,#34d399); color:#01261c}
+.badge-monitor{background:linear-gradient(90deg,var(--g500),var(--g300)); color:#042614}
+
+/* Modal (histórico) */
+#modalHist.hidden{display:none!important}
+#modalHist{background:rgba(0,0,0,.6)}
+#histList details summary{cursor:pointer}
+
+/* Cartão container principal (se quiser usar fora do Tailwind) */
+.vt-card{
+  background:linear-gradient(180deg, rgba(16,26,21,.65), rgba(10,16,13,.55));
+  border:1px solid var(--edge);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+
+/* Correções de sobreposição (o seu caso) */
+textarea.inp{min-height:114px; resize:vertical}
+#step1 .mt-4, #step2 .mt-4, #step3 .mt-4{margin-top:1rem!important}
+#step1 .flex, #step2 .flex, #step3 .flex{min-width:0} /* evita overflow em grids */
+#step1 .btn-primary, #step2 .btn-primary{position:relative; z-index:1}
+
+/* Utilitários simples para animação suave */
+@keyframes fade-up { from { opacity:.0; transform:translateY(6px)} to { opacity:1; transform:none } }
+.animate-fade-up{ animation:fade-up .22s ease-out both }
+
+/* Responsivo */
+@media (max-width:640px){
+  .btn-primary, .btn-ghost{width:auto}
+}
+
+/* Respeitar prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important; transition:none!important}
+}
+
+  </style>
+</head>
+<body class="min-h-screen bg-bg text-emerald-50 selection:bg-emerald-500/30">
+
+  <!-- Visuals de fundo -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -left-20 -top-24 w-[32rem] h-[32rem] rounded-full bg-emerald-500/10 blur-[140px]"></div>
+    <div class="absolute right-0 top-1/3 w-[28rem] h-[28rem] rounded-full bg-emerald-700/10 blur-[140px]"></div>
+  </div>
+
+  <!-- Topbar -->
+  <header class="sticky top-0 z-30 border-b border-emerald-900/40 bg-[#06110b]/80 backdrop-blur-xs">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="grid place-items-center w-11 h-11 rounded-2xl bg-emerald-600/15 border border-emerald-900/50 shadow-glass">
+          <svg viewBox="0 0 256 256" class="w-6 h-6 text-emerald-400" fill="currentColor" aria-hidden="true">
+            <path d="M128 12c64 0 116 52 116 116s-52 116-116 116S12 192 12 128 64 12 128 12Z" opacity=".08"/>
+            <path d="M161 74c14 0 25 11 25 25s-11 25-25 25-25-11-25-25 11-25 25-25Zm-79 7c12 0 22 10 22 22s-10 22-22 22-22-10-22-22 10-22 22-22Zm-5 67c0-12 10-22 22-22s22 10 22 22-10 22-22 22-22-10-22-22Zm96 26c0-12 10-22 22-22s22 10 22 22-10 22-22 22-22-10-22-22Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold leading-tight">Pet IA</h1>
+          <p class="text-emerald-200/70 text-sm">Protótipo de triagem</p>
+        </div>
+      </div>
+      <nav class="flex items-center gap-2">
+        <button id="btnHistory" class="px-3 py-2 rounded-xl border border-emerald-900/50 bg-emerald-900/20 text-emerald-100 hover:ring-2 hover:ring-emerald-500/30 transition">Histórico</button>
+        <button id="btnNew" class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 text-emerald-950 font-semibold shadow-glass hover:brightness-110 transition">Nova triagem</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-6xl px-4 py-8">
+    <div class="rounded-2xl border border-emerald-900/50 bg-[#08130d]/70 shadow-glass backdrop-blur-xs bg-animated">
+      <div class="p-4 sm:p-6">
+        <!-- Stepper -->
+        <ol id="steps" class="flex flex-wrap gap-2 mb-4">
+          <li class="step-pill active">Tutor & Pet</li>
+          <li class="step-pill">Sintomas</li>
+          <li class="step-pill">Resultado</li>
+        </ol>
+
+        <!-- STEP 1 -->
+        <section id="step1" class="animate-fade-up">
+          <h2 class="text-2xl font-semibold mb-4">1) Dados do tutor e do pet</h2>
+          <form id="formTutorPet" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="field">
+              <label for="tutorNome" class="lbl">Nome do tutor</label>
+              <input id="tutorNome" type="text" class="inp" placeholder="Ex.: Ana Silva" required>
+            </div>
+
+            <div class="field">
+              <label for="tutorCPF" class="lbl">CPF</label>
+              <input id="tutorCPF" type="text" class="inp" placeholder="000.000.000-00" inputmode="numeric" maxlength="14">
+              <small class="text-emerald-200/70">Armazenado apenas <b>mascarado</b> neste protótipo.</small>
+            </div>
+
+            <div class="field md:col-span-2">
+              <label for="tutorEmail" class="lbl">E-mail</label>
+              <input id="tutorEmail" type="email" class="inp" placeholder="voce@email.com" required>
+            </div>
+
+            <div class="md:col-span-2 h-px bg-gradient-to-r from-transparent via-emerald-900/60 to-transparent my-1"></div>
+
+            <div class="field">
+              <label for="petNome" class="lbl">Nome do pet</label>
+              <input id="petNome" type="text" class="inp" placeholder="Ex.: Thor" required>
+            </div>
+            <div class="field">
+              <label for="petEspecie" class="lbl">Espécie</label>
+              <select id="petEspecie" class="inp">
+                <option value="cao">Cachorro</option>
+                <option value="gato">Gato</option>
+                <option value="outro">Outro</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="petIdade" class="lbl">Idade (anos)</label>
+              <input id="petIdade" type="number" min="0" max="30" step="0.1" class="inp" placeholder="Ex.: 3">
+            </div>
+            <div class="field">
+              <label for="petPeso" class="lbl">Peso (kg)</label>
+              <input id="petPeso" type="number" min="0" max="120" step="0.1" class="inp" placeholder="Ex.: 8.5">
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="observacoes" class="lbl">Observações (opcional)</label>
+              <textarea id="observacoes" rows="3" class="inp" placeholder="Ex.: engoliu plástico, começou hoje de manhã..."></textarea>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="flex items-start gap-3 text-emerald-50/90">
+                <input type="checkbox" id="consent" class="mt-1.5 h-4 w-4 rounded accent-emerald-500" required>
+                <span>Todos os dados estão corretos</span>
+              </label>
+            </div>
+
+            <div class="md:col-span-2 flex justify-end gap-2">
+              <button type="button" id="toStep2" class="btn-primary">Continuar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STEP 2 -->
+        <section id="step2" class="hidden animate-fade-up">
+          <h2 class="text-2xl font-semibold mb-4">2) Selecione os sintomas</h2>
+
+          <div class="flex flex-col sm:flex-row gap-3 sm:items-center mb-3">
+            <input id="buscaSintoma" type="search" placeholder="Buscar sintoma (ex.: vômito, tosse, pata)..." class="inp flex-1">
+            <div id="chipCategorias" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="listaSintomas" class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- itens via JS -->
+          </div>
+
+          <div class="mt-4">
+            <label class="lbl" for="textoLivre">Descreva com suas palavras (opcional)</label>
+            <textarea id="textoLivre" rows="3" class="inp" placeholder="Ex.: vomitando há 2 dias, fezes com sangue escuro..."></textarea>
+          </div>
+
+          <div class="mt-4 flex justify-between">
+            <button class="btn-ghost" id="backTo1">Voltar</button>
+            <button class="btn-primary" id="btnAvaliar">Avaliar</button>
+          </div>
+        </section>
+
+        <!-- STEP 3 -->
+        <section id="step3" class="hidden animate-fade-up">
+          <h2 class="text-2xl font-semibold mb-4">3) Resultado da triagem</h2>
+          <div id="resultado" class="space-y-3"></div>
+          <div class="mt-4 flex justify-between">
+            <button class="btn-ghost" id="backTo2">Voltar</button>
+            <button class="btn-primary" id="btnSalvar">Salvar caso</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL HISTÓRICO -->
+  <div id="modalHist" class="hidden fixed inset-0 z-40 grid place-items-center bg-black/60 p-4">
+    <div class="w-full max-w-4xl max-h-[80vh] overflow-auto rounded-2xl border border-emerald-900/50 bg-card/90 shadow-glass backdrop-blur-xs animate-fade-up">
+      <div class="p-4 border-b border-emerald-900/50 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Histórico de triagens (local)</h3>
+        <button id="closeHist" class="btn-icon" aria-label="Fechar">✕</button>
+      </div>
+      <div id="histList" class="p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mx-auto max-w-6xl px-4 py-10 text-center text-emerald-200/70">
+    <p>© <span id="ano"></span> Pet IA — Protótipo.</p>
+  </footer>
+
+  <!-- util classes -->
+  <style>
+    .step-pill{
+      @apply px-3 py-1.5 rounded-full border border-emerald-900/60 text-emerald-200/80 bg-emerald-900/20;
+    }
+    .step-pill.active{
+      @apply bg-gradient-to-r from-brand-600 to-brand-500 text-emerald-950 font-semibold border-transparent;
+    }
+    .lbl{@apply block text-sm font-semibold mb-1 text-emerald-100;}
+    .inp{@apply w-full px-3 py-2 rounded-xl border border-emerald-900/60 bg-emerald-950/40 text-emerald-50 placeholder:text-emerald-200/40 outline-none focus:ring-2 focus:ring-emerald-500/40;}
+    .btn-primary{@apply px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 text-emerald-950 font-semibold shadow-glass hover:brightness-110 transition;}
+    .btn-ghost{@apply px-4 py-2 rounded-xl border border-emerald-900/60 bg-emerald-950/30 hover:bg-emerald-950/50 transition;}
+    .btn-chip{@apply px-3 py-1.5 rounded-full border border-emerald-900/60 bg-emerald-900/20 text-emerald-200/80 hover:bg-emerald-900/40 transition;}
+    .btn-chip.active{@apply bg-gradient-to-r from-brand-600 to-brand-500 text-emerald-950 font-semibold border-transparent;}
+    .btn-icon{@apply w-9 h-9 grid place-items-center rounded-xl border border-emerald-900/60 bg-emerald-950/30 hover:bg-emerald-950/50 transition;}
+    .card-symptom{@apply flex items-start gap-3 p-3 rounded-xl border border-emerald-900/60 bg-emerald-950/40 hover:border-emerald-700 transition;}
+    .badge{ @apply inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-sm font-semibold;}
+    .badge-emerg{ @apply bg-red-400 text-red-950; }
+    .badge-urg{ @apply bg-amber-300 text-amber-900; }
+    .badge-agendar{ @apply bg-emerald-400 text-emerald-950; }
+    .badge-monitor{ @apply bg-emerald-300/70 text-emerald-950; }
+  </style>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
